@@ -1,39 +1,56 @@
 <?php
-// Database connection
-$servername = "localhost";
-$username = "root";
-$password = "";
-$database = "rental";
+// submit_form.php
+// Insert booking into bookings table safely and redirect back with status.
+// Make sure connect.php sets up $conn (mysqli)
 
-$conn = new mysqli($servername, $username, $password, $database);
+include 'connect.php';
 
-// Check connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: book.php');
+    exit;
 }
 
-// Check if form submitted
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// collect + sanitize
+$name = trim($_POST['name'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$phone = trim($_POST['phone'] ?? '');
+$starting_city = trim($_POST['scity'] ?? '');
+$end_city = trim($_POST['ecity'] ?? '');
+$car_name = trim($_POST['car_name'] ?? '');
+$message = trim($_POST['message'] ?? '');
 
-    // Get form data
-    $name = $_POST['name'];
-    $email = $_POST['email'];
-    $phone = $_POST['phone'];
-    $scity = $_POST['scity'];
-    $ecity = $_POST['ecity'];
-    $carname = $_POST['car_name'];
+// basic validation
+$errors = [];
+if ($name === '') $errors[] = 'Name is required.';
+if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Valid email is required.';
+if ($phone === '') $errors[] = 'Phone is required.';
+if ($starting_city === '') $errors[] = 'Starting city is required.';
+if ($end_city === '') $errors[] = 'Destination city is required.';
+if ($car_name === '') $errors[] = 'Please choose a car.';
 
-    // Insert query
-    $sql = "INSERT INTO bookings (name, email, phone, starting_city, end_city, car_name)
-            VALUES ('$name', '$email', '$phone', '$scity', '$ecity', '$carname')";
-
-    if ($conn->query($sql) === TRUE) {
-        echo "<h2>Booking Successful ✅</h2>";
-        echo "<a href='car.html'>Visit More Cars 🚗</a>";
-    } else {
-        echo "Error: " . $conn->error;
-    }
+if (!empty($errors)) {
+    // redirect back with first error (simple approach)
+    $err = urlencode($errors[0]);
+    header("Location: book.php?error={$err}");
+    exit;
 }
 
-$conn->close();
-?>
+// prepared insert
+$stmt = $conn->prepare("INSERT INTO bookings (name, email, phone, starting_city, end_city, car_name, message, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())");
+if (!$stmt) {
+    header('Location: book.php?error=' . urlencode('Database error (prepare).'));
+    exit;
+}
+$stmt->bind_param('sssssss', $name, $email, $phone, $starting_city, $end_city, $car_name, $message);
+
+if ($stmt->execute()) {
+    $stmt->close();
+    $conn->close();
+    header('Location: book.php?success=1');
+    exit;
+} else {
+    $stmt->close();
+    $conn->close();
+    header('Location: book.php?error=' . urlencode('Database error (insert).'));
+    exit;
+}
