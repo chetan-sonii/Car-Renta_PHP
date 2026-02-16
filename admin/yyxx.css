@@ -1,0 +1,36 @@
+table.course-table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+table.course-table th, table.course-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+table.course-table th {
+    background-color: #f2f2f2;
+}
+
+table.course-table tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+
+table.course-table .action-button {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    margin: 4px 2px;
+    cursor: pointer;
+}
+
+table.course-table .action-button:hover {
+    background-color: #0056b2;
+}
