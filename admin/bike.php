@@ -63,7 +63,7 @@ $msg = $_GET['msg'] ?? '';
         <?php if (!empty($row['bike_img']) && file_exists(__DIR__ . '/' . $row['bike_img'])): ?>
           <img src="<?= htmlspecialchars($row['bike_img']) ?>" alt="<?= htmlspecialchars($row['bike_name']) ?>">
         <?php else: ?>
-          <img src="https://via.placeholder.com/400x300?text=No+Image" alt="no image">
+          <img src="https://placehold.co/600x400?text=Bike+Image" alt="no image">
         <?php endif; ?>
 
         <h3 style="margin:8px 0 4px"><?= htmlspecialchars($row['bike_name']) ?></h3>
